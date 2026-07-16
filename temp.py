@@ -4,20 +4,32 @@ from streamlit_option_menu import option_menu
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
-import pickle
+import joblib
 
 
-# Loading the Datasets
-df_ford = pd.read_csv('ford.csv')
-df_Volkswagen = pd.read_csv('vw.csv')
+# Loading the Datasets (cached so Streamlit reruns don't re-read the files)
+@st.cache_data
+def load_data(path):
+    return pd.read_csv(path)
 
-# Cleaning the datset
+# Loading the trained model (cached so the file is only read once per session)
+@st.cache_resource
+def load_predictor():
+    return joblib.load('ford_and_Volkswagen_price_predictor.pkl')
+
+df_ford = load_data('ford.csv')
+df_Volkswagen = load_data('vw.csv')
+
+# Cleaning the dataset (same rules the model was trained with)
 def data_cleaning(data):
     numeric_columns = ['price', 'year', 'mileage', 'tax', 'mpg', 'engineSize']
-    numeric_data = data[numeric_columns]
-    # Dropping null values from the numeric columns
-    numeric_data.dropna(inplace=True)
-    cleaned_data = pd.concat([numeric_data, data.drop(columns=numeric_columns)], axis=1)
+    cleaned_data = data.copy()
+    # Strip stray whitespace from the category values
+    for col in ['model', 'transmission', 'fuelType']:
+        cleaned_data[col] = cleaned_data[col].str.strip()
+    # Drop rows with missing numeric values or physically impossible readings
+    cleaned_data = cleaned_data.dropna(subset=numeric_columns)
+    cleaned_data = cleaned_data[(cleaned_data['engineSize'] > 0) & (cleaned_data['mpg'] > 5)]
     return cleaned_data
 
 
@@ -61,7 +73,7 @@ def create_visualizations(data, manufacturer, col):
     # Average price by year
     col.subheader("Average Price Variation By Year")
     fig, ax = plt.subplots()
-    sns.lineplot(data=filtered_data, x='year', y='price', ci=None, color='red', ax=ax)
+    sns.lineplot(data=filtered_data, x='year', y='price', errorbar=None, color='red', ax=ax)
     ax.set_title("Average Price Variation By Year")
     ax.set_xlabel("Year")
     ax.set_ylabel("Price")
@@ -70,7 +82,7 @@ def create_visualizations(data, manufacturer, col):
     # Average mpg by fuel type
     col.subheader("Average MPG by Fuel Type")
     fig, ax = plt.subplots()
-    sns.barplot(data=filtered_data, x='fuelType', y='mpg', ci=None, color='red', ax=ax)
+    sns.barplot(data=filtered_data, x='fuelType', y='mpg', errorbar=None, color='red', ax=ax)
     ax.set_title("Average MPG by Fuel Type")
     ax.set_xlabel("Fuel Type")
     ax.set_ylabel("Mile per Gallon")
@@ -134,11 +146,9 @@ if menuBar == "Predictions":
     "mpg": [mpg],
     "engineSize": [engineSize],
     })
-    # Loading the model
-    with open('ford_and_Volkswagen_price_predictor.pkl', 'rb') as f:
-        model = pickle.load(f)
-    # Predict the price using the model
-    predicted_price = model.predict(input_data)
+    # Predict the price using the trained model
+    predictor = load_predictor()
+    predicted_price = predictor.predict(input_data)
     # Display the predicted price
     st.write(f"The predicted price for the selected Car Data is: ${predicted_price[0]}")
     

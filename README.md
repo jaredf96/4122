@@ -2,6 +2,10 @@
 
 An interactive Streamlit app for exploring UK used-car listings from Ford and Volkswagen (~33,000 cars) and predicting a car's resale price with a machine-learning model.
 
+**[Live demo →](https://jaredf96-used-car-predictor.streamlit.app)**
+
+The demo is hosted on Streamlit Community Cloud, which puts apps to sleep after 12 quiet hours — the first load after an idle period takes about 30 seconds to wake up.
+
 ## Features
 
 - **Visualizations tab** — compare the two brands side by side: cars per model, average price by year, MPG by fuel type, transmission mix, and best models within a chosen price range, all filterable by dataset and price.

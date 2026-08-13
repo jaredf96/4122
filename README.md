@@ -20,7 +20,7 @@ Data cleaning (shared by the app and the training notebook): strip stray whitesp
 
 | File | Purpose |
 |---|---|
-| `temp.py` | The Streamlit app |
+| `app.py` | The Streamlit app |
 | `Ford_and_Volkswagen_used_car_price_prediction.ipynb` | Trains and evaluates the model, saves it with joblib |
 | `ford_and_Volkswagen_price_predictor.pkl` | Trained model (~12 MB, joblib-compressed) |
 | `ford.csv`, `vw.csv` | Used-car listings (model, year, price, transmission, mileage, fuel type, tax, MPG, engine size) |
@@ -30,7 +30,7 @@ Data cleaning (shared by the app and the training notebook): strip stray whitesp
 ```bash
 python3 -m venv venv
 venv/bin/pip install -r requirements.txt
-venv/bin/streamlit run temp.py
+venv/bin/streamlit run app.py
 ```
 
 The model file is included, so no training is needed. To retrain, run the notebook — it regenerates `ford_and_Volkswagen_price_predictor.pkl` in place.

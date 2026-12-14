@@ -1,4 +1,8 @@
 streamlit==1.59.2
+# Streamlit 1.59.2's gzip middleware fails on Starlette 1.8 and later, where every
+# chart image (st.pyplot) came back as HTTP 500. Streamlit 1.64.0 and 1.68.0 check
+# the Starlette version there, so this pin can go with an upgrade to one of them.
+starlette==1.7.0
 streamlit-option-menu==0.4.0
 pandas==3.0.3
 scikit-learn==1.9.0

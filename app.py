@@ -150,7 +150,7 @@ if menuBar == "Predictions":
     predictor = load_predictor()
     predicted_price = predictor.predict(input_data)
     # Display the predicted price
-    st.write(f"The predicted price for the selected Car Data is: ${predicted_price[0]:,.0f}")
+    st.write(f"The predicted price for the selected Car Data is: £{predicted_price[0]:,.0f}")
     
 
    

@@ -12,7 +12,7 @@ import joblib
 def load_data(path):
     return pd.read_csv(path)
 
-# Loading the trained model (cached so the file is only read once per session)
+# Loading the trained model (cached, so the file is read once and shared by every session)
 @st.cache_resource
 def load_predictor():
     return joblib.load('ford_and_Volkswagen_price_predictor.pkl')
@@ -27,7 +27,9 @@ def data_cleaning(data):
     # Strip stray whitespace from the category values
     for col in ['model', 'transmission', 'fuelType']:
         cleaned_data[col] = cleaned_data[col].str.strip()
-    # Drop rows with missing numeric values or physically impossible readings
+    # Drop rows missing a numeric value, rows with an engine size of 0 (an unknown
+    # size in these files: all 66 are petrol, diesel or hybrid cars) and rows with
+    # an MPG of 5 or less (one row, at 0.3)
     cleaned_data = cleaned_data.dropna(subset=numeric_columns)
     cleaned_data = cleaned_data[(cleaned_data['engineSize'] > 0) & (cleaned_data['mpg'] > 5)]
     return cleaned_data

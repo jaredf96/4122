@@ -18,7 +18,7 @@ A scikit-learn `Pipeline` (StandardScaler + OneHotEncoder → `RandomForestRegre
 - **Mean Absolute Error:** ~£986
 - **R²:** 0.950
 
-Data cleaning (shared by the app and the training notebook): strip stray whitespace from categorical values, drop rows with missing numeric fields, and remove physically impossible rows (engine size of 0, MPG below 5).
+Data cleaning (shared by the app and the training notebook): strip stray whitespace from categorical values, drop rows with missing numeric fields, and drop rows with an engine size of 0 or an MPG of 5 or less. In these files an engine size of 0 marks an unknown size (all 66 such rows are petrol, diesel or hybrid cars with ordinary MPG), and the MPG rule removes a single reading of 0.3.
 
 ## Project structure
 
